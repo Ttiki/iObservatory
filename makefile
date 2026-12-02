@@ -178,13 +178,23 @@ help: ## Show available commands
 install: ## 🚀 Install the platform for the first time
 	$(call header,🚀  FIRST-TIME INSTALLATION)
 
+	@if [ -d services/impact-studio/.git ]; then \
+		printf "Impact Studio repository already exists; keeping existing files.\n"; \
+	elif [ -d services/impact-studio ] && \
+	     [ -f services/impact-studio/Dockerfile ] && \
+	     [ -f services/impact-studio/build.sh ]; then \
+		printf "Impact Studio source directory already exists; keeping existing files.\n"; \
+	else \
+		git clone \
+			https://git.univ-pau.fr/thesis-clement-combier/impactauthoringtool.git \
+			./services/impact-studio; \
+	fi
+
 	$(call info,Initialising environment files...)
 	@$(MAKE) --no-print-directory init-env
 
 	$(call info,Generating secure credentials...)
 	@$(MAKE) --no-print-directory credentials
-
-	git clone https://github.com/Ttiki/iObservatory.git services/impact-studio
 
 	$(call info,Installing MediaWiki extensions...)
 	@$(MAKE) --no-print-directory extensions
@@ -325,7 +335,7 @@ credentials: ## 🔐 Generate missing secure credentials
 		printf "     $(GREEN)✔$(RESET) pgAdmin password generated\n"; \
 	else \
 		printf "     $(YELLOW)•$(RESET) pgAdmin password already exists\n"; \
-	fi;
+	fi; \
 	if grep -q '^CUBEJS_DB_PASS=$$' services/cube/.env; then \
 		$(SED_INPLACE) "s/^CUBEJS_DB_PASS=.*/CUBEJS_DB_PASS=$$NEW_CUBEJS_DB_PASS/" \
 			services/cube/.env; \
