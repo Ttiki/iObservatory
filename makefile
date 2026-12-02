@@ -184,6 +184,8 @@ install: ## 🚀 Install the platform for the first time
 	$(call info,Generating secure credentials...)
 	@$(MAKE) --no-print-directory credentials
 
+	git clone https://github.com/Ttiki/iObservatory.git services/impact-studio
+
 	$(call info,Installing MediaWiki extensions...)
 	@$(MAKE) --no-print-directory extensions
 
